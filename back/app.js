@@ -66,7 +66,7 @@ app.get('/search', async (req, res) => {
   try {
     const result = await connection.execute(`SELECT * FROM STUDENT WHERE STU_NO LIKE '%${id}%'`);
     const columnNames = result.metaData.map(column => column.name);
-
+    
     // 쿼리 결과를 JSON 형태로 변환
     const rows = result.rows.map(row => {
       // 각 행의 데이터를 컬럼명에 맞게 매핑하여 JSON 객체로 변환
