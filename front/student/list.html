@@ -27,10 +27,10 @@
         <!-- (script 맨 하단 app.mount('#app'); 여기 아이디와 같아야 함) -->
         <div>
             <div>
-                <select>
-                    <option>:: 전체 ::</option>
-                    <option>학번</option>
-                    <option>이름</option>
+                <select v-model="category">
+                    <option value="">:: 전체 ::</option>
+                    <option value="stuNo">학번</option>
+                    <option value="stuName">이름</option>
                 </select>
                 검색어 <input v-model="keyword" @keyup.enter="fnList">
             </div>
@@ -61,14 +61,15 @@
             return {
                 // 변수 - (key : value)
                 list : [],
-                keyword : ""
+                keyword : "",
+                category : ""
             };
         },
         methods: {
             // 함수(메소드) - (key : function())
             fnList: function () {
                 let self = this;
-                fetch(`http://localhost:3000/student?keyword=${self.keyword}`)
+                fetch(`http://localhost:3000/student?keyword=${self.keyword}&category=${self.category}`)
                     .then(res => res.json())
                     .then(data => {
                         self.list = data.list;
