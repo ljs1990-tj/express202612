@@ -5,6 +5,7 @@ const path = require('path');
 const db = require("./db");
 const studentRouter = require('./routes/student');
 const professorRouter = require('./routes/professor');
+const userRouter = require('./routes/user');
 
 const app = express();
 app.use(cors());
@@ -22,9 +23,12 @@ async function startServer(){
     let connection = await db.getConnection();
     studentRouter.setConnection(connection);
     professorRouter.setConnection(connection);
+    userRouter.setConnection(connection);
+
 
     app.use("/student", studentRouter);
     app.use("/professor", professorRouter);
+    app.use("/user", userRouter);
 
     app.listen(3000, () => {
         console.log('Server is running on port 3000');
