@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const bcrypt = require("bcrypt");
 
 let connection;
 router.setConnection = (conn) => {
@@ -28,7 +29,8 @@ router.post('/login', async (req, res) => {
     let loginResult = false;
 
     if(rows.length > 0){
-        if(rows[0].PWD == pwd){
+        let match = await bcrypt.compare(pwd, rows[0].PWD);
+        if(match){
             message = rows[0].NAME + "님 환영합니다!";
             loginResult = true;
         } else {
@@ -50,13 +52,14 @@ router.post('/login', async (req, res) => {
 });
 
 router.post('/join', async (req, res) => {
-    console.log(req.body);
+    
   const { userId, pwd, userName, gender } = req.body;
-
+  const hashPwd = await bcrypt.hash(pwd, saltRounds);
+    
   try {
     await connection.execute(
-      `INSERT INTO TBL_USER(USERID, PWD, NAME, GENDER, STATUS) VALUES(:userId, :pwd, :userName, :gender, 'C')`,
-      [userId, pwd, userName, gender],
+      `INSERT INTO TBL_USER(USERID, PWD, NAME, GENDER, STATUS) VALUES(:userId, :hashPwd, :userName, :gender, 'C')`,
+      [userId, hashPwd, userName, gender],
       { autoCommit: true }
     );
     res.json({
