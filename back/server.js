@@ -4,10 +4,12 @@ const path = require('path');
 // const oracledb = require('oracledb');
 const db = require("./db");
 var QRCode = require('qrcode');
+var ExcelJS = require("exceljs");
 
 const studentRouter = require('./routes/student');
 const professorRouter = require('./routes/professor');
 const userRouter = require('./routes/user');
+const excelRouter = require('./routes/excel');
 
 const app = express();
 app.use(cors());
@@ -23,6 +25,8 @@ app.get('/qrcode', async (req, res) => {
 });
 
 
+
+
 // 서버 시작
 async function startServer(){
     await db.init(); 
@@ -30,11 +34,13 @@ async function startServer(){
     studentRouter.setConnection(connection);
     professorRouter.setConnection(connection);
     userRouter.setConnection(connection);
+    excelRouter.setConnection(connection);
 
 
     app.use("/student", studentRouter);
     app.use("/professor", professorRouter);
     app.use("/user", userRouter);
+    app.use("/excel", excelRouter);
 
     app.listen(3000, () => {
         console.log('Server is running on port 3000');

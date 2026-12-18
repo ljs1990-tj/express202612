@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require("bcrypt");
 const multer = require('multer');
+const limiter = require("../middleware/rate-limit");
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'uploads/'),
@@ -32,7 +33,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 });
 
 
-router.post('/login', async (req, res) => {
+router.post('/login', limiter(5, 60000), async (req, res) => {
   const { userId, pwd } = req.body;
   try {
     let query = `SELECT * FROM TBL_USER WHERE USERID = '${userId}'`;
