@@ -27,6 +27,7 @@
         <!-- (script 맨 하단 app.mount('#app'); 여기 아이디와 같아야 함) -->
         <div>
             아이디 : <input v-model="userId">
+            <button @click="fnCheck">중복체크</button>
         </div>
         <div>
             비밀번호 : <input v-model="pwd" type="password">
@@ -79,6 +80,14 @@
                         location.href = "login.html";
                     })
                 
+            },
+            fnCheck : function (){
+                let self = this;
+                fetch("http://localhost:3000/user/check?userId="+self.userId)
+                    .then(res => res.json())
+                    .then(data => {
+                        alert(data.message)
+                    })
             }
         }, // methods
         mounted() {

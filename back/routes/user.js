@@ -1,6 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require("bcrypt");
+const multer = require('multer');
+
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, 'uploads/'),
+    filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname)
+});
+const upload = multer({ storage });
 
 let connection;
 router.setConnection = (conn) => {
@@ -8,6 +15,22 @@ router.setConnection = (conn) => {
 }
 
 const saltRounds = 10;
+
+router.post('/upload', upload.single('file'), async (req, res) => {
+    let {} = req.body;
+    // const filename = req.file.filename; 
+    // const destination = req.file.destination; 
+    try{       
+        res.json({
+            message : "업로드 완료!",
+            // result : result
+        });
+    } catch(err){
+        console.log("에러 발생!");
+        res.status(500).send("Server Error");
+    }
+});
+
 
 router.post('/login', async (req, res) => {
   const { userId, pwd } = req.body;
@@ -70,5 +93,42 @@ router.post('/join', async (req, res) => {
     res.status(500).send('Error executing delete');
   }
 });
+
+router.get('/check', async (req, res) => {
+  const { userId } = req.query;
+  try {
+    let query = `SELECT * FROM TBL_USER WHERE USERID = '${userId}'`;
+    const result = await connection.execute(query);
+    const columnNames = result.metaData.map(column => column.name);
+    // 쿼리 결과를 JSON 형태로 변환
+    const rows = result.rows.map(row => {
+      // 각 행의 데이터를 컬럼명에 맞게 매핑하여 JSON 객체로 변환
+      const obj = {};
+      columnNames.forEach((columnName, index) => {
+        obj[columnName] = row[index];
+      });
+      return obj;
+    });
+    
+    let message = "";
+    let checkResult = false;
+
+    if(rows.length > 0){
+        message = "이미 사용중인 아이디 입니다.";
+    } else {
+        message = "사용 가능한 아이디 입니다.";
+        checkResult = true;
+    }
+
+    res.json({
+        result : checkResult,
+        message : message
+    });
+  } catch (error) {
+    console.error('Error executing query', error);
+    res.status(500).send('Error executing query');
+  }
+});
+
 
 module.exports = router;
