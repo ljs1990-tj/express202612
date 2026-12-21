@@ -36,14 +36,14 @@
             </div>
             <table>
                 <tr>
-                    <th></th>
+                    <th v-if="status == 'A'"></th>
                     <th>학번</th>
                     <th>이름</th>
                     <th>학과</th>
                     <th>학년</th>
                 </tr>
                 <tr v-for="item in list">
-                    <td><input type="checkbox"></td>
+                    <td v-if="status == 'A'"><input type="checkbox" v-model="selectedItem" :value="item.STU_NO"></td>
                     <td>{{item.STU_NO}}</td>
                     <td>
                         <a href="javascript:;" @click="fnView(item.STU_NO)">{{item.STU_NAME}}</a>
@@ -55,7 +55,7 @@
         </div>
         <div>
             <a href="add.html"><button>등록</button></a>
-            <button>삭제</button>
+            <button v-if="status == 'A'" @click="fnRemoveAll">삭제</button>
         </div>
     </div>
 </body>
@@ -68,7 +68,9 @@
                 // 변수 - (key : value)
                 list : [],
                 keyword : "",
-                category : ""
+                category : "",
+                selectedItem : [],
+                status : ""
             };
         },
         methods: {
@@ -84,11 +86,32 @@
             },
             fnView : function(stuNo){
                 location.href="view.html?stuNo="+stuNo;
+            },
+            fnRemoveAll : function(){
+                let self = this;
+                fetch(`http://localhost:3000/student/all`, {
+                    method : "DELETE",
+                    headers : {"Content-type" : "application/json"},
+                    body : JSON.stringify({list : self.selectedItem})
+                })
+                    .then(res => res.json())
+                    .then(data => {
+                        console.log(data);
+                    })
             }
         }, // methods
         mounted() {
             // 처음 시작할 때 실행되는 부분
             let self = this;
+            let token = localStorage.getItem("token");
+            const base64Payload = token.split('.')[1];
+            const base64 = base64Payload.replace(/-/g, '+').replace(/_/g, '/');
+            const payload = atob(base64); // base64 디코딩
+            const bytes = Uint8Array.from(payload, c => c.charCodeAt(0));
+            const json = new TextDecoder().decode(bytes);
+            const user = JSON.parse(json);
+            console.log(user);
+            self.status = user.status;
             self.fnList();
         }
     });

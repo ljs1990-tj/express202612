@@ -3,6 +3,8 @@ const router = express.Router();
 const bcrypt = require("bcrypt");
 const multer = require('multer');
 const limiter = require("../middleware/rate-limit");
+const jwt = require('jsonwebtoken');
+const JWT_KEY = "secret_key"; // 해시 함수 실행 위해 사용할 키로 아주 긴 랜덤한 문자를 사용하길 권장하며, 노출되면 안됨.(.env)
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'uploads/'),
@@ -57,7 +59,13 @@ router.post('/login', limiter(5, 60000), async (req, res) => {
         if(match){
             message = rows[0].NAME + "님 환영합니다!";
             loginResult = true;
-        } else {
+            const token = jwt.sign({userId : rows[0].USERID, name : rows[0].NAME, status : rows[0].STATUS}, JWT_KEY, {expiresIn : '1h'});
+            res.json({
+                result : loginResult,
+                message : message,
+                token : token
+            });
+          } else {
             message = "비밀번호를 확인해주세요."
         } 
     } else {

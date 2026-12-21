@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-
+const jwtAuthentication = require("../middleware/jwtAuthentication");
 let connection;
 router.setConnection = (conn) => {
     connection = conn;
@@ -85,13 +85,35 @@ router.get('/:stuNo', async (req, res) => {
   }
 });
 
-router.delete('/:stuNo', async (req, res) => {
+router.delete('/:stuNo', jwtAuthentication, async (req, res, next) => {
   const { stuNo } = req.params;
-
+  if(stuNo == "all"){
+    return next('route');
+  }
   try {
     await connection.execute(
       `DELETE FROM STUDENT WHERE STU_NO = :stuNo`,
       [stuNo],
+      { autoCommit: true }
+    );
+    res.json({
+        result : "success"
+    });
+  } catch (error) {
+    console.error('Error executing delete', error);
+    res.status(500).send('Error executing delete');
+  }
+});
+
+router.delete('/all', async (req, res) => {
+  const { list } = req.body;
+  stuNoStr = list.join(",");
+  console.log(stuNoStr);
+
+  try {
+    await connection.execute(
+      `DELETE FROM STUDENT WHERE STU_NO IN (${stuNoStr})`,
+      [],
       { autoCommit: true }
     );
     res.json({
