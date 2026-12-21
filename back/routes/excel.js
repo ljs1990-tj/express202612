@@ -40,6 +40,12 @@ router.get('/', async (req, res) => {
     // sheet.getCell("A2").value = "test123";
     // sheet.getCell("B2").value = "홍길동";
     // sheet.getCell("C2").value = 30;
+    sheet.mergeCells("A1:C1");
+    sheet.getCell("A1").value = "학생 정보";
+    sheet.getCell("A1").alignment = {
+        horizontal : "center",
+        vertical : "middle"
+    };
 
     sheet.addRow(["아이디", "이름", "나이"]);
     sheet.addRow(["hong", "홍길동", 30]);
@@ -58,6 +64,8 @@ router.get('/', async (req, res) => {
         color : {argb : "EEEEEEEE"}
     };
     cell_a1.fill = {
+        type : "pattern",
+        pattern : "darkTrellis",
         fgColor : { argb : "22222222"}
     };
 

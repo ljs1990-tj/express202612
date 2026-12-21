@@ -4,7 +4,7 @@ const path = require('path');
 // const oracledb = require('oracledb');
 const db = require("./db");
 var QRCode = require('qrcode');
-var ExcelJS = require("exceljs");
+var cron = require("node-cron");
 
 const studentRouter = require('./routes/student');
 const professorRouter = require('./routes/professor');
@@ -24,7 +24,10 @@ app.get('/qrcode', async (req, res) => {
   res.send(`<img src=${qrcode}>`);
 });
 
-
+cron.schedule("0 9 * * 1-5", ()=>{
+  console.log("반복~~~~~~~");
+  console.log(new Date().toLocaleTimeString());
+});
 
 
 // 서버 시작
