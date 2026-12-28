@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const jwtAuthentication = require("../middleware/jwtAuthentication");
 
 let connection;
 router.setConnection = (conn) => {
@@ -62,7 +63,7 @@ router.get('/:profNo', async (req, res) => {
   }
 });
 
-router.delete('/:profNo', async (req, res) => {
+router.delete('/:profNo', jwtAuthentication, async (req, res) => {
   const { profNo } = req.params;
 
   try {

@@ -60,7 +60,7 @@ router.post('/login', limiter(5, 60000), async (req, res) => {
             message = rows[0].NAME + "님 환영합니다!";
             loginResult = true;
             const token = jwt.sign({userId : rows[0].USERID, name : rows[0].NAME, status : rows[0].STATUS}, JWT_KEY, {expiresIn : '1h'});
-            res.json({
+            return res.json({
                 result : loginResult,
                 message : message,
                 token : token
